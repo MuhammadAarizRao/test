@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Limit Test — Exam Championship</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --ink:#0F231C;
+  --panel:#173327;
+  --panel-2:#1F4033;
+  --panel-3:#264A3B;
+  --paper:#F3ECDA;
+  --paper-dim:#C8C2AC;
+  --amber:#E3A542;
+  --amber-deep:#B97B1F;
+  --sage:#8CB39C;
+  --correct:#6FBE8C;
+  --correct-deep:#3E8A63;
+  --wrong:#CD5B42;
+  --wrong-deep:#973E2C;
+  --line: rgba(243,236,218,0.14);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(227,165,66,0.08), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(111,190,140,0.06), transparent 55%),
+    var(--ink);
+  color:var(--paper);
+  font-family:'IBM Plex Sans', sans-serif;
+  min-height:100vh;
+  padding:28px 16px 60px;
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important; animation:none !important;}
+}
+
+.wrap{max-width:760px; margin:0 auto;}
+
+/* ---------- HEADER ---------- */
+.masthead{
+  display:flex; justify-content:space-between; align-items:flex-end;
+  border-bottom:1px solid var(--line);
+  padding-bottom:14px; margin-bottom:18px;
+  gap:16px; flex-wrap:wrap;
+}
+.brand-eyebrow{
+  font-family:'IBM Plex Mono'; font-size:11px; letter-spacing:.14em;
+  color:var(--sage); text-transform:uppercase; margin-bottom:4px;
+}
+.brand-title{
+  font-family:'Fraunces'; font-weight:700; font-size:28px; line-height:1;
+  letter-spacing:-0.01em;
+}
+.brand-title em{font-style:italic; color:var(--amber); font-weight:600;}
+
+.gauges{display:flex; gap:22px; align-items:flex-end;}
+.gauge{text-align:right;}
+.gauge-label{font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.12em; color:var(--paper-dim); text-transform:uppercase;}
+.gauge-value{font-family:'IBM Plex Mono'; font-size:22px; font-weight:600; color:var(--paper);}
+.gauge-value.amber{color:var(--amber);}
+
+/* ---------- GRAVEYARD VIALS (signature element) ---------- */
+.vial-row{display:flex; gap:4px; margin-top:4px; justify-content:flex-end; flex-wrap:wrap; max-width:180px;}
+.vial{width:9px; height:20px; border:1px solid var(--line); border-radius:0 0 3px 3px; position:relative; background:transparent; overflow:hidden;}
+.vial.filled{background:var(--wrong); border-color:var(--wrong-deep); box-shadow:0 0 6px rgba(205,91,66,0.5);}
+.vial-empty-note{font-family:'IBM Plex Mono'; font-size:10px; color:var(--sage);}
+
+/* ---------- PROGRESS ---------- */
+.progress-strip{display:flex; align-items:center; gap:10px; margin-bottom:20px;}
+.progress-track{flex:1; height:6px; background:var(--panel); border-radius:3px; overflow:hidden; border:1px solid var(--line);}
+.progress-fill{height:100%; background:linear-gradient(90deg, var(--amber-deep), var(--amber)); width:0%; transition:width .4s ease;}
+.progress-text{font-family:'IBM Plex Mono'; font-size:11px; color:var(--paper-dim); white-space:nowrap;}
+.mode-flag{
+  font-family:'IBM Plex Mono'; font-size:11px; letter-spacing:.1em;
+  padding:3px 8px; border-radius:3px; text-transform:uppercase;
+  background:var(--wrong-deep); color:var(--paper); white-space:nowrap;
+}
+
+/* ---------- INTRO ---------- */
+.intro-card{
+  background:var(--panel); border:1px solid var(--line); border-radius:6px;
+  padding:32px 28px;
+}
+.intro-card h2{font-family:'Fraunces'; font-size:22px; margin:0 0 6px;}
+.intro-card p{color:var(--paper-dim); line-height:1.6; font-size:14.5px;}
+.level-list{list-style:none; padding:0; margin:20px 0;}
+.level-list li{
+  display:flex; gap:12px; padding:10px 0; border-top:1px dashed var(--line);
+  font-size:13.5px; color:var(--paper);
+}
+.level-list li:first-child{border-top:none;}
+.level-num{font-family:'IBM Plex Mono'; color:var(--amber); font-weight:600; min-width:20px;}
+.level-name{font-weight:600;}
+.level-desc{color:var(--paper-dim); display:block; font-size:12.5px; margin-top:2px;}
+
+/* ---------- QUESTION CARD ---------- */
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:26px 26px 24px;
+  position:relative;
+}
+.card::before{
+  content:'';
+  position:absolute; left:0; top:18px; bottom:18px; width:3px;
+  background:var(--amber); border-radius:2px;
+}
+.card-topline{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+.level-tag{
+  font-family:'IBM Plex Mono'; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--amber); border:1px solid rgba(227,165,66,0.4); padding:3px 9px; border-radius:3px;
+}
+.retry-tag{
+  font-family:'IBM Plex Mono'; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--wrong); border:1px solid rgba(205,91,66,0.45); padding:3px 9px; border-radius:3px;
+}
+.q-topic{font-family:'IBM Plex Mono'; font-size:11px; color:var(--sage);}
+
+.q-prompt{font-family:'Fraunces'; font-size:20px; font-weight:600; line-height:1.35; margin:6px 0 20px;}
+.q-prompt .mono-inline{font-family:'IBM Plex Mono'; font-size:0.85em; color:var(--amber);}
+
+/* MCQ options */
+.options{display:flex; flex-direction:column; gap:9px;}
+.opt{
+  text-align:left; background:var(--panel-2); border:1px solid var(--line); color:var(--paper);
+  padding:12px 14px; border-radius:5px; font-family:'IBM Plex Sans'; font-size:14.5px;
+  cursor:pointer; display:flex; gap:10px; align-items:flex-start; transition:border-color .15s, background .15s;
+}
+.opt:hover:not(:disabled){border-color:var(--amber); background:var(--panel-3);}
+.opt .letter{font-family:'IBM Plex Mono'; color:var(--amber); font-weight:600;}
+.opt:disabled{cursor:default;}
+.opt.correct-pick{border-color:var(--correct); background:rgba(111,190,140,0.12);}
+.opt.wrong-pick{border-color:var(--wrong); background:rgba(205,91,66,0.14);}
+
+/* text inputs */
+.text-area-wrap textarea, .jeop-input{
+  width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--paper);
+  border-radius:5px; padding:12px 14px; font-family:'IBM Plex Sans'; font-size:14.5px;
+  resize:vertical; min-height:44px;
+}
+.text-area-wrap textarea{min-height:96px; line-height:1.5;}
+.jeop-input:focus, .text-area-wrap textarea:focus{outline:2px solid var(--amber); outline-offset:1px;}
+.jeop-hint{font-family:'IBM Plex Mono'; font-size:11px; color:var(--sage); margin-top:8px;}
+
+/* buttons */
+.btn-row{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;}
+.btn{
+  font-family:'IBM Plex Sans'; font-weight:600; font-size:13.5px;
+  padding:11px 20px; border-radius:5px; border:1px solid transparent; cursor:pointer;
+}
+.btn-primary{background:var(--amber); color:#221605;}
+.btn-primary:hover{background:#f0b158;}
+.btn-primary:disabled{background:#5c4c2e; color:#a99a78; cursor:not-allowed;}
+.btn-ghost{background:transparent; border-color:var(--line); color:var(--paper);}
+.btn-ghost:hover{border-color:var(--sage);}
+
+/* self-grade model answer */
+.model-box{
+  background:var(--panel-2); border-left:3px solid var(--sage); border-radius:4px;
+  padding:14px 16px; margin-top:16px; font-size:13.5px; line-height:1.6; color:var(--paper);
+}
+.model-box .label{font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--sage); letter-spacing:.1em; text-transform:uppercase; display:block; margin-bottom:6px;}
+.stars{display:flex; gap:8px; margin-top:14px;}
+.star-btn{
+  width:38px; height:38px; border-radius:5px; border:1px solid var(--line); background:var(--panel-2);
+  color:var(--paper-dim); font-family:'IBM Plex Mono'; font-size:14px; cursor:pointer;
+}
+.star-btn:hover{border-color:var(--amber);}
+.star-btn.chosen{background:var(--amber); color:#221605; border-color:var(--amber);}
+.stars-caption{font-family:'IBM Plex Mono'; font-size:11px; color:var(--paper-dim); margin-top:6px;}
+
+/* feedback */
+.feedback{margin-top:18px; border-radius:5px; padding:14px 16px; display:none;}
+.feedback.show{display:block;}
+.feedback.correct{background:rgba(111,190,140,0.12); border:1px solid var(--correct-deep);}
+.feedback.wrong{background:rgba(205,91,66,0.14); border:1px solid var(--wrong-deep);}
+.feedback-flag{font-family:'IBM Plex Mono'; font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:600;}
+.feedback.correct .feedback-flag{color:var(--correct);}
+.feedback.wrong .feedback-flag{color:var(--wrong);}
+.feedback-excerpt{font-size:13.5px; line-height:1.6; margin-top:8px; color:var(--paper);}
+.feedback-excerpt .cite{font-family:'IBM Plex Mono'; font-size:11px; color:var(--sage); display:block; margin-top:6px;}
+.graveyard-note{font-family:'IBM Plex Mono'; font-size:11px; color:var(--wrong); margin-top:8px;}
+
+/* victory */
+.victory{
+  background:var(--panel); border:1px solid var(--amber); border-radius:6px; padding:40px 30px; text-align:center;
+}
+.victory h2{font-family:'Fraunces'; font-size:30px; margin:0 0 8px;}
+.victory .big-score{font-family:'IBM Plex Mono'; font-size:44px; color:var(--amber); margin:14px 0;}
+.victory p{color:var(--paper-dim); line-height:1.6; font-size:14px;}
+
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <div class="brand-eyebrow">Pharmaceutical Inorganic Chemistry</div>
+      <div class="brand-title">Limit Test <em>Championship</em></div>
+    </div>
+    <div class="gauges">
+      <div class="gauge">
+        <div class="gauge-label">Score</div>
+        <div class="gauge-value amber" id="scoreVal">0</div>
+      </div>
+      <div class="gauge">
+        <div class="gauge-label">Graveyard</div>
+        <div class="gauge-value" id="graveVal">0</div>
+        <div class="vial-row" id="vialRow"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-strip" id="progressStrip">
+    <span class="mode-flag" id="modeFlag">Level 1</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-text" id="progressText">0 / 0</span>
+  </div>
+
+  <!-- INTRO -->
+  <div class="intro-card" id="introCard">
+    <h2>Welcome, Analyst.</h2>
+    <p>Every question you miss gets bottled and shelved in <strong>The Graveyard</strong> — a row of specimen vials, just like the standard-vs-test comparisons in your limit-test notes. The exam isn't over until every vial runs clear.</p>
+    <ul class="level-list">
+      <li><span class="level-num">01</span><div><span class="level-name">Multiple Choice</span><span class="level-desc">Core definitions. Four choices, one correct answer.</span></div></li>
+      <li><span class="level-num">02</span><div><span class="level-name">Reverse Jeopardy</span><span class="level-desc">I give the definition. You type the exact term.</span></div></li>
+      <li><span class="level-num">03</span><div><span class="level-name">Short Answer</span><span class="level-desc">Explain the concept. Self-grade against the source text, out of 5 stars.</span></div></li>
+      <li><span class="level-num">04</span><div><span class="level-name">Boss Battle</span><span class="level-desc">A real scenario. Diagnose it and propose the solution.</span></div></li>
+    </ul>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="beginGame()">Begin Exam</button>
+    </div>
+  </div>
+
+  <!-- QUESTION CARD -->
+  <div class="card hidden" id="gameCard">
+    <div class="card-topline">
+      <span class="level-tag" id="levelTag">LEVEL 1</span>
+      <span class="q-topic" id="topicTag"></span>
+    </div>
+    <div id="retryBanner" class="hidden" style="margin-bottom:10px;"><span class="retry-tag">↺ Graveyard retry</span></div>
+
+    <div class="q-prompt" id="qPrompt"></div>
+
+    <div id="answerArea"></div>
+
+    <div class="feedback" id="feedback">
+      <span class="feedback-flag" id="feedbackFlag"></span>
+      <div class="feedback-excerpt" id="feedbackExcerpt"></div>
+      <div class="graveyard-note hidden" id="graveNote">→ Sent to The Graveyard. You'll face this again.</div>
+    </div>
+
+    <div class="btn-row hidden" id="continueRow">
+      <button class="btn btn-primary" onclick="nextQuestion()">Continue →</button>
+    </div>
+  </div>
+
+  <!-- VICTORY -->
+  <div class="victory hidden" id="victoryCard">
+    <div class="brand-eyebrow">Every vial, cleared</div>
+    <h2>100% Certified.</h2>
+    <div class="big-score" id="finalScore">0 / 0</div>
+    <p>All 12 topics cleared, every graveyard vial emptied. That's the level of recall your final needs.</p>
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-ghost" onclick="location.reload()">Run it again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================= QUESTION BANK ============================= */
+const L1 = [ // MULTIPLE CHOICE
+  {topic:"Acids & Bases", prompt:"According to the Bronsted-Lowry theory, a base is defined as:",
+   options:["A substance that furnishes OH⁻ ions in water","An electron pair donor","A proton (H⁺) acceptor","A substance with a low oxidation-reduction potential"],
+   answer:2, explain:"Bronsted-Lowry Theory — Base: proton (H⁺) acceptor. Acid: proton (H⁺) donor."},
+  {topic:"Volumetric Analysis", prompt:"Determinate errors are also known as:",
+   options:["Random errors","Accidental errors","Systematic / non-random / constant errors","Indeterminate errors"],
+   answer:2, explain:"Table 1.2 — Determinant errors are also known as Systemic or non-random or Constant errors; they are determinable and can be eliminated."},
+  {topic:"Acids & Bases", prompt:"In the Lewis theory, an acid is defined as:",
+   options:["A proton donor","An electron pair acceptor","A substance that furnishes H⁺ in water","An electron pair donor"],
+   answer:1, explain:"Lewis Theory — Acid: electron pair acceptor. Lewis acids = cations/molecules with electron deficiency (e.g., BF₃, AlCl₃)."},
+  {topic:"Gastrointestinal Agents", prompt:"The optimum pH range an ideal antacid should maintain in the stomach is:",
+   options:["1–2", "4–6", "7–9", "10–12"],
+   answer:1, explain:"Ideal Properties of an Antacid (Detailed) — Optimum pH range: 4–6."},
+  {topic:"Limit Tests", prompt:"In the limit test for chloride, dilute HNO₃ is added mainly to:",
+   options:["Speed up the AgCl precipitation","Dissolve carbonate and phosphate impurities that would intensify opalescence","Reduce Fe³⁺ to Fe²⁺","Act as the precipitating reagent"],
+   answer:1, explain:"Role of HNO₃ — It is used to dissolve other impurities like carbonate and phosphate, which would otherwise precipitate along with silver chloride and unnecessarily intensify the opalescence of the test solution."},
+  {topic:"Volumetric Analysis", prompt:"Which of these is a primary standard, as per the notes?",
+   options:["Sodium hydroxide (NaOH)", "Potassium permanganate (KMnO₄)", "Oxalic acid", "Hydrochloric acid (HCl)"],
+   answer:2, explain:"Primary standard: a highly pure, stable substance used to prepare a standard solution directly by weighing — e.g., oxalic acid, potassium dichromate, sodium carbonate, benzoic acid. NaOH, HCl and KMnO₄ are secondary standards."},
+  {topic:"Volumetric Analysis", prompt:"In Mohr's method of argentometric titration, the indicator used is:",
+   options:["Ferric ammonium sulphate", "Potassium chromate", "Dichlorofluorescein", "Starch"],
+   answer:1, explain:"Mohr's method — Potassium chromate (K₂CrO₄) used as indicator; excess Ag⁺ reacts with chromate to form red-coloured silver chromate (Ag₂CrO₄) precipitate, performed in neutral medium."},
+  {topic:"Essential & Trace Elements", prompt:"Which trace element is essential for the synthesis of thyroid hormones (T3, T4)?",
+   options:["Zinc", "Selenium", "Iodine", "Chromium"],
+   answer:2, explain:"Iodine (I) — Synthesis of thyroid hormones (T3, T4). Deficiency causes goitre, cretinism, hypothyroidism."},
+  {topic:"Dental Products", prompt:"Fluoride prevents dental caries mainly by:",
+   options:["Neutralising oral acids directly", "Converting hydroxyapatite of enamel to fluorapatite", "Killing all oral bacteria instantly", "Increasing saliva production"],
+   answer:1, explain:"Fluorides act by converting hydroxyapatite of tooth enamel to fluorapatite, which is more resistant to acid dissolution/demineralisation caused by bacterial acids."},
+  {topic:"Antioxidants", prompt:"Sodium metabisulphite protects a drug from oxidation mainly by acting as a:",
+   options:["True antioxidant", "Reducing agent that is oxidised in preference to the drug", "Chelating synergist", "Catalyst"],
+   answer:1, explain:"Reducing Agents — possess a lower oxidation-reduction potential than the drug; get oxidised themselves in preference to the drug, thus protecting it. Examples: Sodium metabisulphite, sodium sulphite."},
+  {topic:"Topical Agents", prompt:"Which of the following is classified as an astringent in the notes?",
+   options:["Potassium permanganate", "Alum (potassium aluminium sulphate)", "Silver nitrate (fused stick)", "Methyl salicylate"],
+   answer:1, explain:"Astringents — cause mild protein precipitation on skin/mucous membrane, reducing secretions and inflammation. Alum (potassium aluminium sulphate) is listed as an astringent/styptic (stops bleeding)."},
+  {topic:"Topical Agents", prompt:"A disinfectant, as defined in the notes, is an agent that:",
+   options:["Inhibits microbial growth when applied to living tissue", "Kills pathogenic microorganisms when applied to non-living objects", "Only prevents fungal growth", "Is used exclusively for public sanitation of surfaces without killing microbes"],
+   answer:1, explain:"Disinfectants: kill pathogenic microorganisms; applied to non-living objects. (Contrast with Antiseptics, which inhibit microbial growth on living tissue.)"},
+  {topic:"Electrolytes", prompt:"Which of the following is classified as a predominantly intracellular electrolyte?",
+   options:["Sodium (Na⁺)", "Chloride (Cl⁻)", "Potassium (K⁺)", "Bicarbonate (HCO₃⁻)"],
+   answer:2, explain:"Intracellular electrolytes: Potassium (K⁺), Magnesium (Mg²⁺), Phosphate (HPO₄²⁻). Extracellular electrolytes: Sodium, Chloride, Bicarbonate, Calcium."},
+  {topic:"Electrolytes", prompt:"In Oral Rehydration Salts (ORS), glucose is included mainly because it:",
+   options:["Sweetens the solution for palatability only", "Facilitates sodium-glucose cotransport across intestinal mucosa, enhancing water absorption", "Directly replaces lost bicarbonate", "Prevents bacterial growth in the solution"],
+   answer:1, explain:"Glucose facilitates co-transport of Na⁺ across intestinal mucosa (sodium-glucose cotransport), enhancing water absorption — key to ORS's rehydration mechanism."},
+  {topic:"Gravimetric Analysis", prompt:"In precipitation gravimetry, the step of 'digesting' the precipitate (heating it) is done mainly to:",
+   options:["Dissolve the precipitate completely", "Promote formation of larger, purer crystals and reduce co-precipitation", "Evaporate excess solvent only", "Convert the precipitate to its ignited (oxide) form"],
+   answer:1, explain:"Digest the precipitate — heating to promote formation of larger, purer crystals, which reduces co-precipitation of impurities."},
+  {topic:"Gravimetric Analysis", prompt:"The principle that solubility of a slightly soluble salt decreases when excess of one of its constituent ions is added is called the:",
+   options:["Law of mass action", "Common ion effect", "Solubility product constant", "Le Chatelier's paradox"],
+   answer:1, explain:"Common ion effect — the decrease in solubility of an ionic precipitate caused by addition of a soluble compound having an ion in common with the precipitate; used to ensure complete precipitation of the analyte."},
+  {topic:"Pharmacopoeia & Calculations", prompt:"In India, drugs manufactured or sold must legally conform to Indian Pharmacopoeia (I.P.) standards under which Act?",
+   options:["Pharmacy Act, 1948", "Drugs and Cosmetics Act, 1940", "Indian Medical Council Act, 1956", "Consumer Protection Act, 1986"],
+   answer:1, explain:"I.P. standards are legally binding under the Drugs and Cosmetics Act, 1940 (India) — drugs manufactured/sold in India must conform to I.P. standards where a monograph exists."},
+  {topic:"Pharmacopoeia & Calculations", prompt:"Young's Rule for calculating a child's dose from age is expressed as:",
+   options:["(Weight in lb / 150) × Adult dose", "(Age in months / 150) × Adult dose", "(Age in years / (Age + 12)) × Adult dose", "(BSA of child in m² / 1.73) × Adult dose"],
+   answer:2, explain:"Young's Rule (for children by age): Child's dose = (Age in years / (Age + 12)) × Adult dose. (Clark's Rule uses body weight; Fried's Rule uses age in months; BSA method is considered most accurate.)"}
+];
+
+const L2 = [ // REVERSE JEOPARDY — {clue, answer, alt[]}
+  {topic:"Volumetric Analysis", clue:"\u201CThe degree of agreement between various results of the same quantity\u201D — the reproducibility of a result.",
+   answer:"precision", alt:[], explain:"Precision — the degree of agreement between various results of the same quantity; measured by standard deviation."},
+  {topic:"Gastrointestinal Agents", clue:"A non-systemic antacid that is a complex of aluminium and magnesium hydroxides, combining Mg(OH)₂'s fast action with Al(OH)₃'s non-laxative coating property.",
+   answer:"magaldrate", alt:[], explain:"Magaldrate — Complex of aluminium and magnesium hydroxides; dissociates in gastric HCl into Al(OH)₃ and Mg(OH)₂."},
+  {topic:"Volumetric Analysis", clue:"A reagent added in complexometric titration to prevent interference from unwanted metal ions, e.g. KCN masking Cu²⁺ or Zn²⁺.",
+   answer:"masking agent", alt:["masking agents"], explain:"Masking agents — used to prevent interference from unwanted metal ions (e.g., KCN masks Cu²⁺, Zn²⁺)."},
+  {topic:"Inhalants", clue:"A gas mixture of helium and oxygen used to reduce the density of inspired gas, easing breathing in airway obstruction.",
+   answer:"heliox", alt:[], explain:"Helium (He) — mixed with oxygen (Heliox) to reduce the density of inspired gas, easing breathing in airway obstruction."},
+  {topic:"Volumetric Analysis", clue:"The point during a titration at which a visible colour change signals that the reaction is complete — practically observed, ideally coinciding with the true reaction point.",
+   answer:"end point", alt:["endpoint"], explain:"End point — the point at which a visible change (colour change of indicator) signals completion of titration."},
+  {topic:"Essential & Trace Elements", clue:"Deficiency of this trace element, a cofactor for the antioxidant enzyme glutathione peroxidase, causes Keshan disease (cardiomyopathy).",
+   answer:"selenium", alt:[], explain:"Selenium (Se) — Antioxidant enzyme (glutathione peroxidase) cofactor; deficiency causes Keshan disease."},
+  {topic:"Limit Tests", clue:"The apparatus used for the limit test of arsenic, based on a modification of the Gutzeit test, converting arsenic impurities to arsine gas.",
+   answer:"gutzeit apparatus", alt:["gutzeit"], explain:"Gutzeit Apparatus — wide-mouthed 120 mL glass bottle fitted with a glass tube; mercuric chloride paper sandwiched between two rubber bungs."},
+  {topic:"Acids & Bases", clue:"A weak organic acid or base that shows a different colour depending on the H⁺ ion concentration of a solution, changing colour over roughly a 2 pH-unit range.",
+   answer:"acid-base indicator", alt:["indicator","visual indicator"], explain:"Acid-Base Indicators — weak organic acids or bases that show different colours depending on H⁺ ion concentration; also called visual indicators."},
+  {topic:"Antioxidants", clue:"A class of substances that don't have significant antioxidant activity themselves, but enhance true antioxidants by chelating trace metal ions that catalyse oxidation — e.g. citric acid, EDTA.",
+   answer:"antioxidant synergist", alt:["synergist","synergists","antioxidant synergists"], explain:"Antioxidant Synergists — do not have significant antioxidant activity themselves but enhance the activity of true antioxidants, usually by chelating trace metal ions."},
+  {topic:"Limit Tests", clue:"The reagent that reacts with lead in alkaline solution to form a red complex; it is green in chloroform on its own.",
+   answer:"dithizone", alt:["diphenyl thiocarbazone","diphenylthiocarbazone"], explain:"Limit Test of Lead — based on reaction between lead and diphenylthiocarbazone (dithizone) forming red lead dithizonate."},
+  {topic:"Topical Agents", clue:"An oxidising antiseptic (Condy's Crystals) used as a dilute solution for wound cleansing and dermatitis wet dressings; dark purple monoclinic prisms that decompose at 240°C.",
+   answer:"potassium permanganate", alt:["kmno4","kmno₄"], explain:"Potassium Permanganate — KMnO₄, an oxidising antiseptic used in mouthwashes and dilute solution for wound/dermatitis dressing."},
+  {topic:"Dental Products", clue:"The class of toothpaste ingredient (e.g., sodium fluoride, stannous fluoride, sodium monofluorophosphate) responsible for its anti-caries action.",
+   answer:"fluoride", alt:["fluorides","therapeutic agent"], explain:"Therapeutic agents in toothpaste — Fluorides (sodium fluoride, stannous fluoride, sodium monofluorophosphate) are the anti-caries agents."},
+  {topic:"Inhalants", clue:"The 'laughing gas' used as an inhalation anaesthetic/analgesic in combination with oxygen, especially in dentistry and surgery.",
+   answer:"nitrous oxide", alt:["n2o","n₂o"], explain:"Nitrous Oxide (N₂O) — laughing gas; used as an inhalation anaesthetic/analgesic in combination with oxygen in dentistry and surgery."},
+  {topic:"Electrolytes", clue:"The WHO-recommended IV/oral fluid, closely mimicking plasma electrolyte composition, containing NaCl, KCl and CaCl₂ (with sodium lactate in one variant) used for fluid replacement.",
+   answer:"ringer's solution", alt:["ringer solution","ringer lactate","ringers solution"], explain:"Ringer's Solution / Ringer Lactate — contains NaCl, KCl, CaCl₂ (and sodium lactate in Ringer Lactate); closely mimics plasma electrolyte composition."},
+  {topic:"Gravimetric Analysis", clue:"The type of gravimetric analysis where a substance is subjected to a controlled temperature programme and its mass is measured as a function of temperature, used to study decomposition and loss on drying.",
+   answer:"thermogravimetric analysis", alt:["tga"], explain:"Thermogravimetric Analysis (TGA) — a substance is subjected to a controlled temperature programme and its mass is measured as a function of temperature."},
+  {topic:"Pharmacopoeia & Calculations", clue:"The term for a substance whose solution must first be standardised against a primary standard before use, because it isn't stable or pure enough to weigh directly — e.g. NaOH, HCl, KMnO₄.",
+   answer:"secondary standard", alt:["secondary standards"], explain:"Secondary standard — a substance whose solution needs to be standardised against a primary standard before use (e.g., NaOH, HCl, KMnO₄, sodium thiosulphate)."}
+];
+
+const L3 = [ // SHORT ANSWER — self graded
+  {topic:"Limit Tests", prompt:"Explain the principle of the limit test for chloride, including the specific role of dilute HNO₃ in the procedure.",
+   model:"Principle: soluble chloride (impurity) reacts with silver nitrate in the presence of dilute HNO₃ to form insoluble AgCl, producing opalescence: Cl⁻ + AgNO₃ →(dil. HNO₃)→ AgCl↓ + NO₃⁻. Role of HNO₃: it dissolves other impurities such as carbonate and phosphate that would otherwise co-precipitate with the silver chloride and falsely intensify the opalescence. Test opalescence is compared against a standard solution (1 mL of 10 ppm chloride) — if test ≤ standard, the sample passes."},
+  {topic:"Acids & Bases", prompt:"Explain the mechanism of buffer action using the acetate buffer (CH₃COOH / CH₃COONa) as an example.",
+   model:"A buffer resists pH change on addition of small amounts of acid or base. In the acetate buffer: on addition of acid (H⁺), the H⁺ combines with acetate ion (CH₃COO⁻) to form undissociated CH₃COOH, so pH barely falls. On addition of base (OH⁻), the OH⁻ reacts with CH₃COOH to form CH₃COO⁻ and water, so pH barely rises. Maximum buffer capacity occurs when pH = pKa (equal concentrations of salt and acid), per the Henderson-Hasselbalch equation: pH = pKa + log([salt]/[acid])."},
+  {topic:"Volumetric Analysis", prompt:"Differentiate between determinate and indeterminate errors (give at least 3 points of distinction).",
+   model:"(1) Determinate errors are also called systemic/non-random/constant errors; indeterminate errors are called non-systematic/random/accidental errors. (2) Determinate errors are recognised by lack of agreement between the mean of replicate determinations and the correct (true) value; indeterminate errors are recognised by variability/scatter among the replicate results themselves. (3) Determinate errors are determinable and can be eliminated/corrected; indeterminate errors can never be fully eliminated, only minimised by careful work. (4) Determinate errors are quantified by a measure of accuracy (absolute/relative error); indeterminate errors are quantified by a measure of precision (standard deviation/RSD). (5) Sources of determinate errors: personal, instrumental, chemical, methodology; sources of indeterminate errors: personal and instrumental uncertainties."},
+  {topic:"Antioxidants", prompt:"Explain the classification of antioxidants, giving one example for each class.",
+   model:"Antioxidants are classified as: (A) True Antioxidants — react with free radicals faster than the substrate, terminating the chain reaction, e.g. Alpha-tocopherol (Vitamin E), BHA, BHT. (B) Reducing Agents — have a lower redox potential than the drug and get oxidised preferentially, protecting it, e.g. Sodium metabisulphite. (C) Antioxidant Synergists — have little antioxidant activity alone but chelate trace metal ions (Cu²⁺, Fe³⁺) that catalyse oxidation, enhancing true antioxidants, e.g. Citric acid/EDTA. Antioxidants are further grouped by solubility: oil-soluble systems (BHA, BHT, tocopherols) and water-soluble systems (sodium sulphite, cysteine hydrochloride)."},
+  {topic:"Volumetric Analysis", prompt:"Explain the principle of Volhard's method of argentometric titration, including the role of the indicator.",
+   model:"In Volhard's method, an excess of standard AgNO₃ is added to the chloride-containing sample. The unreacted excess Ag⁺ is then back-titrated with a standard ammonium/potassium thiocyanate solution, using ferric ammonium sulphate (ferric alum) as the indicator. The end point is the appearance of a red-coloured ferric thiocyanate complex. The titration is performed in acidic (nitric acid) medium. (The modified Volhard's method per I.P. 1985 adds nitrobenzene to coat the AgCl precipitate and prevent it from reacting with the thiocyanate during back-titration.)"},
+  {topic:"Gastrointestinal Agents", prompt:"List and briefly explain the ideal properties an antacid should have.",
+   model:"An ideal antacid should: neutralise acid rapidly and maintain neutralisation for a reasonable duration; not cause systemic alkalosis; not produce gas (no belching/flatulence); be palatable and non-toxic; not interfere with digestion or cause constipation/diarrhoea; ideally not be absorbed systemically; maintain an optimum pH range of 4–6; not evolve a large amount of gas on reacting with gastric HCl; inhibit pepsin activity; and not interfere with food absorption."},
+  {topic:"Electrolytes", prompt:"Explain the composition and rationale of Oral Rehydration Salts (ORS), including how each component contributes to treating dehydration.",
+   model:"ORS is the WHO-recommended formula combining Sodium chloride, Potassium chloride, Trisodium citrate (or sodium bicarbonate), and Glucose/Dextrose, used to replace fluid and electrolyte loss in diarrhoea/dehydration. Sodium chloride restores extracellular Na⁺/Cl⁻ balance and osmotic pressure lost during dehydration. Potassium chloride replaces K⁺ lost through diarrhoea/vomiting. Trisodium citrate or sodium bicarbonate helps correct the metabolic acidosis that accompanies dehydration. Glucose is critical because it facilitates sodium-glucose cotransport across the intestinal mucosa, which drives enhanced water and electrolyte absorption even when normal gut function is impaired."},
+  {topic:"Gravimetric Analysis", prompt:"Outline the general steps involved in precipitation gravimetry, from sample to final result.",
+   model:"The general steps are: (1) Dissolve the sample. (2) Precipitate the analyte with a suitable precipitating reagent, added in excess based on the common-ion effect to ensure complete precipitation. (3) Digest the precipitate (heat it) to promote formation of larger, purer crystals and reduce co-precipitation of impurities. (4) Filter the precipitate. (5) Wash the precipitate to remove soluble impurities. (6) Dry or ignite the precipitate to a constant weight (its constant weighing form). (7) Weigh accurately and calculate the % content/purity of the analyte using the gravimetric factor."}
+];
+
+const L4 = [ // BOSS BATTLE — self graded
+  {topic:"Volumetric Analysis", prompt:"BOSS: A QC analyst must determine the chloride content of an NaCl injection batch. The chosen method adds excess standard AgNO₃ in acidic (nitric acid) medium, then back-titrates the excess with standard thiocyanate using ferric ammonium sulphate as indicator — but nitrobenzene must be added partway through. Identify the method, explain why nitrobenzene is required, and state what would go wrong if it were omitted.",
+   model:"This is the Modified Volhard's Method (I.P. 1985). Nitrobenzene is added to coat the surface of the precipitated AgCl, physically isolating it from the solution. Without nitrobenzene, the precipitated AgCl would slowly react with the thiocyanate titrant added during back-titration (AgCl is less stable than AgSCN), consuming extra thiocyanate and causing a falsely high (inflated) back-titration volume — leading to an underestimated chloride result. The overall sequence: acidify NaCl solution with HNO₃ → add nitrobenzene → add measured excess standard AgNO₃ → back-titrate unreacted Ag⁺ with ammonium thiocyanate using ferric ammonium sulphate indicator until the red ferric thiocyanate colour appears."},
+  {topic:"Acids & Bases", prompt:"BOSS: A formulation scientist is developing an ophthalmic (eye drop) product and must select a buffer system to keep it close to physiological tear pH and prevent irritation on instillation. Propose a suitable buffer system (with approximate pH range) and explain the pharmaceutical rationale, referencing buffer mechanism.",
+   model:"Ophthalmic preparations are buffered near tear fluid pH (~7.4) to prevent irritation and enhance comfort/absorption. A Borate buffer (pH 7–9) or Phosphate buffer (pH 6–8) would be appropriate, as both fall in the required physiological range per the notes' common pharmaceutical buffer systems. The buffer works by resisting pH change: e.g., in a phosphate buffer, the weak acid/conjugate base pair neutralises small amounts of added H⁺ or OH⁻ (analogous to the acetate mechanism — H⁺ is mopped up by the conjugate base, OH⁻ is mopped up by the weak acid component), keeping the formulation's pH stable at/near tear pH during storage and after application, minimising stinging/irritation and maximising drug stability and comfort."},
+  {topic:"Essential & Trace Elements", prompt:"BOSS: A pharma company's ferrous sulphate anaemia syrup for children has caused several accidental overdose poisoning incidents. Propose an alternative iron source better suited to this population and justify the choice using properties described in the notes.",
+   model:"Carbonyl iron should be used instead of ferrous sulphate. It is an elemental iron product obtained by thermal decomposition of iron pentacarbonyl [Fe(CO)₅], giving highly pure iron particles. Per the notes, it is considered safer in accidental overdose (especially in children) because of its slow/controlled dissolution and release compared to soluble ferrous salts like ferrous sulphate, which are readily absorbed and can cause acute iron toxicity in overdose. Carbonyl iron is formulated as tablets or oral suspension and stored in an airtight container at room temperature."},
+  {topic:"Limit Tests", prompt:"BOSS: A QC lab needs to run the limit test for heavy metals on a substance that does NOT give a clear, colourless solution under the standard test conditions (Method I). Which I.P. method should be used, and how does its procedure differ from Method I before the comparison step?",
+   model:"Method II should be used, since it is designed for substances that do not give a clear, colourless solution under standard conditions. Before the comparison step, the sample must first be destroyed/ashed: it is moistened with sulphuric acid and ignited on a low flame until completely charred, then a few drops of nitric acid are added and it is heated to 500°C. After cooling, hydrochloric acid is added and the mixture evaporated to dryness; the residue is then moistened with HCl, digested, neutralised with ammonia solution, and made just acid with acetic acid. Only after this ashing/digestion step is the resulting clear solution treated exactly as in Method I — pH adjusted to 3–4, diluted, treated with freshly prepared hydrogen sulphide solution, and the resulting colour/turbidity compared against the standard lead solution treated the same way."},
+  {topic:"Pharmacopoeia & Calculations", prompt:"BOSS: A pharmacist must calculate a dose for a 6-year-old child, and separately for a 9-month-old infant, starting from the standard adult dose. Which rules apply to each case, and why is the Body Surface Area (BSA) method considered superior to both?",
+   model:"For the 6-year-old child (dose by age in years), Young's Rule applies: Child's dose = (Age in years / (Age + 12)) × Adult dose. For the 9-month-old infant (dose by age in months), Fried's Rule applies: Infant's dose = (Age in months / 150) × Adult dose. (If dosing by body weight were needed instead, Clark's Rule would apply: Child's dose = (Weight in lb / 150) × Adult dose.) The BSA method — Child's dose = (BSA of child in m² / 1.73) × Adult dose — is considered the most accurate of all these methods because body surface area correlates more closely with metabolic rate and physiological drug distribution than age or weight alone, which are cruder proxies."},
+  {topic:"Topical Agents", prompt:"BOSS: A hospital needs to select an inorganic antiseptic for newborn eye prophylaxis (Crede's method) that also has caustic/astringent uses for cauterising warts. Identify the compound, and explain why silver-based agents are noted as an 'ultimate' antibacterial/antifungal/antiviral alternative in the notes.",
+   model:"The compound is Silver Nitrate (AgNO₃), also called Lunar Caustic. It is used as a disinfectant, astringent, and irritant/caustic agent — including Crede's method (eye prophylaxis in newborns) and cauterising warts/ulcers. The notes describe Ionic Silver (a silver atom missing one electron, Ag⁺) as having been used for years as an 'ultimate' antibacterial, antifungal, and antiviral alternative, formulated as solution, powder, or gel — reflecting silver's broad-spectrum microbicidal action across multiple classes of pathogens, unlike agents that are only bactericidal or only fungicidal."}
+];
+
+/* ============================= GAME STATE ============================= */
+let mainQueue = [];
+[...L1].forEach(q=>mainQueue.push({...q, level:1, type:'mcq'}));
+[...L2].forEach(q=>mainQueue.push({...q, level:2, type:'jeopardy'}));
+[...L3].forEach(q=>mainQueue.push({...q, level:3, type:'short'}));
+[...L4].forEach(q=>mainQueue.push({...q, level:4, type:'boss'}));
+mainQueue.forEach((q,i)=>q.uid = 'm'+i);
+
+const totalMain = mainQueue.length;
+let mainIdx = 0;
+let graveyard = [];
+let mode = 'main';
+let current = null;
+let score = 0;
+let answered = 0;
+
+const levelNames = {1:'Level 1 — Multiple Choice', 2:'Level 2 — Reverse Jeopardy', 3:'Level 3 — Short Answer', 4:'Level 4 — Boss Battle'};
+
+function beginGame(){
+  document.getElementById('introCard').classList.add('hidden');
+  document.getElementById('gameCard').classList.remove('hidden');
+  nextQuestion();
+}
+
+function updateGauges(){
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('graveVal').textContent = graveyard.length;
+  const row = document.getElementById('vialRow');
+  row.innerHTML = '';
+  const count = Math.min(graveyard.length, 24);
+  for(let i=0;i<count;i++){
+    const v = document.createElement('div');
+    v.className = 'vial filled';
+    row.appendChild(v);
+  }
+}
+
+function updateProgress(){
+  const modeFlag = document.getElementById('modeFlag');
+  const fill = document.getElementById('progressFill');
+  const text = document.getElementById('progressText');
+  if(mode==='main'){
+    modeFlag.textContent = current ? levelNames[current.level].split(' — ')[0] : 'Level 1';
+    modeFlag.style.background = 'var(--wrong-deep)';
+    const pct = Math.round((mainIdx/totalMain)*100);
+    fill.style.width = pct+'%';
+    text.textContent = mainIdx + ' / ' + totalMain + ' main';
+  } else if(mode==='graveyard'){
+    modeFlag.textContent = 'Graveyard Clear';
+    modeFlag.style.background = 'var(--wrong-deep)';
+    const startCount = graveyardStartCount || graveyard.length;
+    const cleared = startCount - graveyard.length;
+    const pct = startCount>0 ? Math.round((cleared/startCount)*100) : 100;
+    fill.style.width = pct+'%';
+    text.textContent = graveyard.length + ' vial(s) remaining';
+  }
+}
+
+let graveyardStartCount = 0;
+
+function nextQuestion(){
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('continueRow').classList.add('hidden');
+
+  if(mode==='main'){
+    if(mainIdx < mainQueue.length){
+      current = mainQueue[mainIdx];
+      mainIdx++;
+      current.fromGraveyard = false;
+      renderQuestion();
+      return;
+    } else {
+      if(graveyard.length>0){
+        mode='graveyard';
+        graveyardStartCount = graveyard.length;
+        drawFromGraveyard();
+        return;
+      } else {
+        showVictory();
+        return;
+      }
+    }
+  }
+  if(mode==='graveyard'){
+    drawFromGraveyard();
+  }
+}
+
+function drawFromGraveyard(){
+  if(graveyard.length===0){ showVictory(); return; }
+  current = graveyard.shift();
+  current.fromGraveyard = true;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  updateGauges();
+  updateProgress();
+  document.getElementById('levelTag').textContent = levelNames[current.level].split(' — ')[0].toUpperCase();
+  document.getElementById('topicTag').textContent = current.topic;
+  document.getElementById('retryBanner').classList.toggle('hidden', !current.fromGraveyard);
+
+  const promptEl = document.getElementById('qPrompt');
+  promptEl.textContent = current.type==='mcq' ? current.prompt
+    : current.type==='jeopardy' ? current.clue
+    : current.prompt;
+
+  const area = document.getElementById('answerArea');
+  area.innerHTML = '';
+
+  if(current.type==='mcq'){
+    const wrap = document.createElement('div');
+    wrap.className = 'options';
+    const letters = ['A','B','C','D'];
+    current.options.forEach((opt,i)=>{
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = '<span class="letter">'+letters[i]+'</span><span>'+opt+'</span>';
+      btn.onclick = ()=>handleMcq(i, btn, wrap);
+      wrap.appendChild(btn);
+    });
+    area.appendChild(wrap);
+  }
+
+  else if(current.type==='jeopardy'){
+    const wrap = document.createElement('div');
+    wrap.className = 'text-area-wrap';
+    wrap.innerHTML = '<input type="text" class="jeop-input" id="jeopInput" placeholder="Type the exact term or phrase..." autocomplete="off">' +
+      '<div class="jeop-hint">Press Enter or click Submit — close phrasing is accepted.</div>';
+    area.appendChild(wrap);
+    const row = document.createElement('div');
+    row.className = 'btn-row';
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-primary';
+    btn.textContent = 'Submit';
+    btn.onclick = handleJeopardy;
+    row.appendChild(btn);
+    area.appendChild(row);
+    setTimeout(()=>{
+      const input = document.getElementById('jeopInput');
+      input.focus();
+      input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ handleJeopardy(); }});
+    },0);
+  }
+
+  else if(current.type==='short' || current.type==='boss'){
+    const wrap = document.createElement('div');
+    wrap.className = 'text-area-wrap';
+    wrap.innerHTML = '<textarea id="freeInput" placeholder="Write your answer here..."></textarea>';
+    area.appendChild(wrap);
+    const row = document.createElement('div');
+    row.className = 'btn-row';
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-primary';
+    btn.textContent = 'Reveal & Self-Grade';
+    btn.onclick = ()=>revealModel(btn);
+    row.appendChild(btn);
+    area.appendChild(row);
+  }
+}
+
+/* ---------- MCQ ---------- */
+function handleMcq(i, btn, wrap){
+  const buttons = wrap.querySelectorAll('.opt');
+  buttons.forEach(b=>b.disabled = true);
+  const correct = i === current.answer;
+  btn.classList.add(correct ? 'correct-pick' : 'wrong-pick');
+  if(!correct){
+    buttons[current.answer].classList.add('correct-pick');
+  }
+  registerResult(correct, current.explain);
+}
+
+/* ---------- Jeopardy ---------- */
+function normalize(s){
+  return s.toLowerCase().trim().replace(/[.,!?;:'"]/g,'').replace(/\s+/g,' ');
+}
+function handleJeopardy(){
+  const input = document.getElementById('jeopInput');
+  if(!input || input.disabled) return;
+  const val = normalize(input.value);
+  const candidates = [current.answer, ...(current.alt||[])].map(normalize);
+  let correct = candidates.some(c => val===c || (val.length>3 && (c.includes(val)||val.includes(c))));
+  input.disabled = true;
+  registerResult(correct, current.explain, 'Accepted answer: "'+current.answer+'"');
+}
+
+/* ---------- Short / Boss self-grade ---------- */
+function revealModel(triggerBtn){
+  const area = document.getElementById('answerArea');
+  triggerBtn.disabled = true;
+  const box = document.createElement('div');
+  box.className = 'model-box';
+  box.innerHTML = '<span class="label">Model answer, from your notes</span>' + current.model +
+    '<div class="stars" id="starRow"></div>' +
+    '<div class="stars-caption">Grade your own answer honestly. 4–5 stars = pass. Below 4 → Graveyard.</div>';
+  area.appendChild(box);
+  const starRow = box.querySelector('#starRow');
+  for(let s=1;s<=5;s++){
+    const b = document.createElement('button');
+    b.className = 'star-btn';
+    b.textContent = s+'★';
+    b.onclick = ()=>gradeStars(s, starRow);
+    starRow.appendChild(b);
+  }
+}
+function gradeStars(stars, starRow){
+  [...starRow.children].forEach((b,idx)=>b.classList.toggle('chosen', idx < stars));
+  [...starRow.children].forEach(b=>b.disabled = true);
+  const correct = stars >= 4;
+  registerResult(correct, null, 'Self-graded: '+stars+'/5 stars');
+}
+
+/* ---------- shared result handling ---------- */
+function registerResult(correct, explain, extraNote){
+  answered++;
+  const fb = document.getElementById('feedback');
+  const flag = document.getElementById('feedbackFlag');
+  const excerpt = document.getElementById('feedbackExcerpt');
+  const graveNote = document.getElementById('graveNote');
+
+  fb.classList.remove('correct','wrong');
+  fb.classList.add('show', correct ? 'correct' : 'wrong');
+  flag.textContent = correct ? '✓ CORRECT' : '✗ INCORRECT';
+
+  let html = '';
+  if(explain){ html += explain; }
+  if(extraNote){ html += (explain? '<span class="cite">'+extraNote+'</span>' : extraNote); }
+  excerpt.innerHTML = html;
+
+  if(correct){
+    score++;
+    graveNote.classList.add('hidden');
+    if(current.fromGraveyard){
+      excerpt.innerHTML += '<span class="cite">Cleared from The Graveyard.</span>';
+    }
+  } else {
+    graveNote.classList.remove('hidden');
+    const clone = {...current};
+    delete clone.fromGraveyard;
+    graveyard.push(clone);
+  }
+
+  updateGauges();
+  updateProgress();
+  document.getElementById('continueRow').classList.remove('hidden');
+}
+
+function showVictory(){
+  document.getElementById('gameCard').classList.add('hidden');
+  document.getElementById('progressStrip').classList.add('hidden');
+  const v = document.getElementById('victoryCard');
+  v.classList.remove('hidden');
+  document.getElementById('finalScore').textContent = score + ' / ' + answered;
+}
+</script>
+</body>
+</html>
